@@ -1,23 +1,42 @@
 package com.ElOuedUniv.maktaba.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.ElOuedUniv.maktaba.data.preferences.UserPreferences
 import com.ElOuedUniv.maktaba.presentation.book.BookListView
 import com.ElOuedUniv.maktaba.presentation.book.add.AddBookView
 import com.ElOuedUniv.maktaba.presentation.book.detail.BookDetailView
 import com.ElOuedUniv.maktaba.presentation.category.CategoryListView
 import com.ElOuedUniv.maktaba.presentation.onboarding.OnboardingView
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+
+@HiltViewModel
+class NavViewModel @Inject constructor(
+    userPreferences: UserPreferences
+) : ViewModel() {
+    val hasCompletedOnboarding = userPreferences.hasCompletedOnboarding
+}
 
 @Composable
 fun NavGraph(
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    viewModel: NavViewModel = hiltViewModel()
 ) {
+    val hasCompletedOnboarding by viewModel.hasCompletedOnboarding.collectAsState(initial = null)
+
+    if (hasCompletedOnboarding == null) return
+
     NavHost(
         navController = navController,
-        startDestination = Screen.Onboarding.route
+        startDestination = if (hasCompletedOnboarding == true) Screen.BookList.route else Screen.Onboarding.route
     ) {
         composable(Screen.Onboarding.route) {
             OnboardingView(

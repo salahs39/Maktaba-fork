@@ -58,8 +58,16 @@ class BookViewModel @Inject constructor(
                     title = action.title,
                     nbPages = action.nbPages
                 )
-                addBookUseCase(newBook)
-                _uiState.update { it.copy(isAddingBook = false) }
+                viewModelScope.launch {
+                    _uiState.update { it.copy(isLoading = true) }
+                    try {
+                        addBookUseCase(newBook)
+                        _uiState.update { it.copy(isAddingBook = false) }
+                        loadBooks() // Refresh the list
+                    } catch (e: Exception) {
+                        _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
+                    }
+                }
             }
         }
     }
